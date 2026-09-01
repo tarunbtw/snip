@@ -27,7 +27,7 @@ export const auth = betterAuth({
       enabled: isGoogleConfigured,
     },
   },
-  secret: process.env.BETTER_AUTH_SECRET || 'snip-production-secret-key-zinc-monochrome-2026',
+  secret: process.env.BETTER_AUTH_SECRET || 'oxlinks-production-secret-key-zinc-monochrome-2026',
   baseURL: process.env.BETTER_AUTH_URL || 'http://localhost:5000',
 });
 
@@ -58,8 +58,8 @@ export async function getAuthUser(req: FastifyRequest): Promise<{ id: string; na
 
     // Check cookie for local dev mock session
     const cookies = req.headers.cookie;
-    if (cookies?.includes('snip_dev_user=')) {
-      const match = cookies.match(/snip_dev_user=([^;]+)/);
+    if (cookies?.includes('oxlinks_dev_user=')) {
+      const match = cookies.match(/oxlinks_dev_user=([^;]+)/);
       if (match) {
         const decoded = JSON.parse(decodeURIComponent(match[1]));
         return decoded;

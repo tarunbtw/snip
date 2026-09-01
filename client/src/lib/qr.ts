@@ -11,7 +11,7 @@ export async function downloadQrCode(url: string, shortCode: string) {
   const blobUrl = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = blobUrl;
-  a.download = `snip-${shortCode}-qr.png`;
+  a.download = `oxlinks-${shortCode}-qr.png`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);

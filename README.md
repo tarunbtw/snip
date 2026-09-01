@@ -1,4 +1,4 @@
-# snip. — Production URL Shortener Service
+# oxlinks. — Production URL Shortener Service
 
 A minimal, production-grade URL shortener service built with **TypeScript**, **Fastify**, **React 19**, **Tailwind CSS v4**, **shadcn Monochrome Zinc**, **Better Auth**, **Upstash Redis**, and **Neon PostgreSQL**.
 
@@ -55,5 +55,4 @@ npm run dev
 
 ## 📜 License
 
-MIT License. Built with care by [tarunbtw](https://github.com/tarunbtw).
-
+MIT License. Built with care by [tarunbtw](https://github.com/tarunbtw/oxlinks).

@@ -40,7 +40,7 @@ async function bootstrap() {
   fastify.get('/api/health', async () => {
     return {
       status: 'ok',
-      service: 'snip',
+      service: 'oxlinks',
       timestamp: new Date().toISOString(),
       database: isDatabaseConnected ? 'neon-connected' : 'memory-fallback',
       redis: isUpstashConnected ? 'upstash-connected' : 'memory-fallback',
@@ -98,11 +98,11 @@ async function bootstrap() {
 
   // Development bypass login (for instant local testing without live Google OAuth keys)
   fastify.post<{ Body: { email?: string; name?: string } }>('/api/auth/dev-login', async (req, reply) => {
-    const email = req.body?.email || 'demo@snip.dev';
-    const name = req.body?.name || 'Snip Explorer';
+    const email = req.body?.email || 'demo@oxlinks.dev';
+    const name = req.body?.name || 'Oxlinks Explorer';
     const user = { id: `usr_${Date.now()}`, name, email };
 
-    reply.setCookie('snip_dev_user', JSON.stringify(user), {
+    reply.setCookie('oxlinks_dev_user', JSON.stringify(user), {
       path: '/',
       httpOnly: false,
       sameSite: 'lax',
@@ -113,7 +113,7 @@ async function bootstrap() {
   });
 
   fastify.post('/api/auth/dev-logout', async (req, reply) => {
-    reply.clearCookie('snip_dev_user', { path: '/' });
+    reply.clearCookie('oxlinks_dev_user', { path: '/' });
     return { success: true };
   });
 
@@ -126,7 +126,7 @@ async function bootstrap() {
 
   try {
     await fastify.listen({ port: PORT, host: HOST });
-    console.log(`✓ snip server listening on http://${HOST}:${PORT}`);
+    console.log(`✓ oxlinks server listening on http://${HOST}:${PORT}`);
     console.log(`  Database: ${isDatabaseConnected ? 'Neon Connected' : 'Local Memory Store'}`);
     console.log(`  Redis:    ${isUpstashConnected ? 'Upstash Connected' : 'Local Memory Cache'}`);
   } catch (err) {

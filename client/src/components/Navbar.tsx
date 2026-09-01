@@ -15,7 +15,7 @@ export default function Navbar() {
             <Scissors className="h-3.5 w-3.5 text-zinc-100" />
           </div>
           <span className="font-semibold text-base tracking-tight text-zinc-100">
-            snip<span className="text-zinc-500">.</span>
+            oxlinks<span className="text-zinc-500">.</span>
           </span>
         </Link>
 

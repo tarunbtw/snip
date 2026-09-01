@@ -1,5 +1,5 @@
 {
-  "name": "snip",
+  "name": "oxlinks",
   "version": "2.0.0",
   "private": true,
   "description": "Production-grade URL Shortener service",

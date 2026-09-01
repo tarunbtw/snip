@@ -136,7 +136,7 @@ export default function Landing() {
       {/* Footer */}
       <footer className="border-t border-zinc-900 py-6 px-4 sm:px-6 text-center text-xs text-zinc-500">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p>snip. — High performance URL Shortener</p>
+          <p>oxlinks. — High performance URL Shortener</p>
           <p className="font-mono text-[11px] text-zinc-600">TypeScript · Fastify · Upstash · Neon</p>
         </div>
       </footer>

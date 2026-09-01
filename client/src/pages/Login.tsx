@@ -20,7 +20,7 @@ export default function Login() {
   const handleDevLogin = async () => {
     setLoading(true);
     try {
-      await devLogin('Demo User', 'demo@snip.dev');
+      await devLogin('Demo User', 'demo@oxlinks.dev');
       navigate('/dashboard');
     } finally {
       setLoading(false);
@@ -36,7 +36,7 @@ export default function Login() {
               <Scissors className="h-4 w-4 text-zinc-100" />
             </div>
             <span className="font-semibold text-lg text-zinc-100">
-              snip<span className="text-zinc-500">.</span>
+              oxlinks<span className="text-zinc-500">.</span>
             </span>
           </Link>
         </div>
@@ -96,7 +96,7 @@ export default function Login() {
             </Button>
 
             <p className="text-[11px] text-zinc-500 text-center leading-relaxed pt-2">
-              By continuing, you agree to snip's terms and privacy policy. No tracking cookies or data resale.
+              By continuing, you agree to oxlinks's terms and privacy policy. No tracking cookies or data resale.
             </p>
           </CardContent>
         </Card>
