@@ -86,3 +86,4 @@ export default function QrModal({ open, onOpenChange, url, shortCode }: QrModalP
     </Dialog>
   );
 }
+

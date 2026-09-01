@@ -52,3 +52,4 @@ export function validateUrl(input: string): { valid: boolean; normalized?: strin
     return { valid: false, error: 'Invalid URL format' };
   }
 }
+

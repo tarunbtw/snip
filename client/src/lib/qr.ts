@@ -17,3 +17,4 @@ export async function downloadQrCode(url: string, shortCode: string) {
   document.body.removeChild(a);
   URL.revokeObjectURL(blobUrl);
 }
+

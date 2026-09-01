@@ -71,3 +71,4 @@ export async function getAuthUser(req: FastifyRequest): Promise<{ id: string; na
     return null;
   }
 }
+

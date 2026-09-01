@@ -71,3 +71,4 @@ export default function AnalyticsBreakdown({ browsers, devices, referrers }: Ana
     </div>
   );
 }
+

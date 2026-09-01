@@ -56,3 +56,4 @@ npm run dev
 ## 📜 License
 
 MIT License. Built with care by [tarunbtw](https://github.com/tarunbtw).
+

@@ -132,3 +132,4 @@ export default function ClicksChart({ data }: ChartProps) {
     </Card>
   );
 }
+

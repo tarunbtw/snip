@@ -188,3 +188,4 @@ export const urlRoutes: FastifyPluginAsync = async (fastify) => {
     return { success: true, message: 'URL deleted' };
   });
 };
+

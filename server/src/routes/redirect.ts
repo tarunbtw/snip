@@ -126,3 +126,4 @@ export const redirectRoutes: FastifyPluginAsync = async (fastify) => {
     });
   });
 };
+

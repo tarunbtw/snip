@@ -73,3 +73,4 @@ export const clicks = pgTable('clicks', {
 export type User = typeof users.$inferSelect;
 export type Url = typeof urls.$inferSelect;
 export type Click = typeof clicks.$inferSelect;
+
