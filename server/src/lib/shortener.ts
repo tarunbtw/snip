@@ -1,15 +1,42 @@
-import { customAlphabet } from 'nanoid';
+import crypto from 'node:crypto';
 
 // Base62 alphabet (62^7 = 3.52 trillion permutations)
-const BASE62_ALPHABET = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
-const generateNanoid = customAlphabet(BASE62_ALPHABET, 7);
+const BASE62 = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
 
-export function generateShortCode(): string {
-  return generateNanoid();
+export function generateShortCode(length = 7): string {
+  const bytes = crypto.randomBytes(length);
+  let result = '';
+  for (let i = 0; i < length; i++) {
+    result += BASE62[bytes[i] % 62];
+  }
+  return result;
+}
+
+export function generateId(length = 12): string {
+  return generateShortCode(length);
+}
+
+export const RESERVED_SLUGS = new Set([
+  'api',
+  'dashboard',
+  'login',
+  'links',
+  'assets',
+  'auth',
+  'health',
+  'favicon.ico',
+  'favicon.svg',
+  'robots.txt',
+  'sitemap.xml',
+  'index.html',
+]);
+
+export function isReservedSlug(slug: string): boolean {
+  return RESERVED_SLUGS.has(slug.toLowerCase());
 }
 
 export function isValidCustomCode(code: string): boolean {
-  return /^[a-zA-Z0-9_-]{3,30}$/.test(code);
+  return /^[a-zA-Z0-9_-]{3,30}$/.test(code) && !isReservedSlug(code);
 }
 
 export function normalizeUrl(input: string): string {

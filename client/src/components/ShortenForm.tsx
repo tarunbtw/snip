@@ -2,8 +2,9 @@ import React, { useState } from 'react';
 import { api, type UrlItem } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Card } from '@/components/ui/card';
 import QrModal from '@/components/QrModal';
-import { Link2, ArrowRight, Copy, Check, QrCode, SlidersHorizontal } from 'lucide-react';
+import { Copy, Check, QrCode } from 'lucide-react';
 
 interface ShortenFormProps {
   onSuccess?: (item: UrlItem) => void;
@@ -53,82 +54,59 @@ export default function ShortenForm({ onSuccess, showCustomAlias = true }: Short
   };
 
   return (
-    <div className="w-full max-w-2xl mx-auto space-y-3">
-      <form onSubmit={handleSubmit} className="relative">
-        <div className="flex flex-col sm:flex-row gap-2 p-1.5 rounded-lg bg-zinc-900/90 border border-zinc-800 shadow-2xl backdrop-blur-md">
-          <div className="flex-1 flex items-center gap-2.5 px-3 min-h-[44px]">
-            <Link2 className="h-4 w-4 text-zinc-400 shrink-0" />
-            <Input
-              type="text"
-              placeholder="Paste any link to shorten..."
-              value={url}
-              onChange={(e) => setUrl(e.target.value)}
-              className="border-0 bg-transparent shadow-none px-0 text-sm focus-visible:ring-0 text-zinc-100 placeholder:text-zinc-500"
-              required
-            />
-          </div>
+    <div className="w-full max-w-2xl mx-auto space-y-2">
+      <form onSubmit={handleSubmit} className="space-y-2">
+        <div className="flex w-full items-center space-x-2">
+          <Input
+            type="url"
+            required
+            placeholder="https://example.com/very-long-url-to-shorten"
+            value={url}
+            onChange={(e) => setUrl(e.target.value)}
+          />
 
-          <div className="flex items-center gap-1.5 justify-end px-1 sm:px-0">
-            {showCustomAlias && (
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => setShowAliasInput(!showAliasInput)}
-                className={`h-9 px-2 text-xs gap-1 border border-transparent ${
-                  showAliasInput ? 'bg-zinc-800 text-zinc-100 border-zinc-700' : 'text-zinc-400 hover:text-zinc-200'
-                }`}
-                title="Custom short alias"
-              >
-                <SlidersHorizontal className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">Custom</span>
-              </Button>
-            )}
-
+          {showCustomAlias && (
             <Button
-              type="submit"
-              disabled={loading || !url.trim()}
-              className="h-9 px-5 bg-zinc-100 text-zinc-950 hover:bg-zinc-200 font-medium text-xs sm:text-sm shrink-0 gap-1.5 shadow"
+              type="button"
+              variant="outline"
+              onClick={() => setShowAliasInput(!showAliasInput)}
             >
-              {loading ? (
-                <div className="h-4 w-4 border-2 border-zinc-950/30 border-t-zinc-950 rounded-full animate-spin" />
-              ) : (
-                <>
-                  Shorten
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </>
-              )}
+              Alias
             </Button>
-          </div>
+          )}
+
+          <Button type="submit" disabled={loading || !url.trim()}>
+            {loading ? 'Shortening...' : 'Shorten'}
+          </Button>
         </div>
 
-        {/* Custom Alias Input dropdown */}
+        {/* Custom Alias Input */}
         {showAliasInput && (
-          <div className="mt-2 p-2.5 rounded-md bg-zinc-900/70 border border-zinc-800 flex items-center gap-2 text-xs">
-            <span className="text-zinc-400 font-mono">/</span>
+          <div className="flex items-center space-x-2 pt-1 text-xs">
+            <span className="text-zinc-500 font-mono">oxlinks.to/</span>
             <Input
               type="text"
-              placeholder="custom-alias (e.g. launch-2026)"
+              placeholder="custom-slug"
               value={customCode}
               onChange={(e) => setCustomCode(e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g, ''))}
-              className="h-8 text-xs border-zinc-800 bg-zinc-950"
+              className="max-w-xs font-mono text-xs"
               maxLength={30}
             />
-            <span className="text-[10px] text-zinc-500 shrink-0">letters, numbers, hyphens</span>
+            <span className="text-zinc-500 hidden sm:inline">letters, numbers, hyphens</span>
           </div>
         )}
       </form>
 
       {/* Error alert */}
       {error && (
-        <div className="p-3 rounded-md bg-red-950/40 border border-red-900/50 text-xs text-red-400">
+        <div className="p-3 rounded-md bg-red-950/30 border border-red-900/40 text-xs text-red-400">
           {error}
         </div>
       )}
 
       {/* Success Result Card */}
       {result && (
-        <div className="p-3.5 rounded-lg bg-zinc-900/90 border border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-in fade-in slide-in-from-top-2 duration-200 shadow-xl">
+        <Card className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-in fade-in slide-in-from-top-1 duration-150">
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
               <a
@@ -139,19 +117,19 @@ export default function ShortenForm({ onSuccess, showCustomAlias = true }: Short
               >
                 {result.shortUrl}
               </a>
-              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400">
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-400">
                 active
               </span>
             </div>
-            <p className="text-xs text-zinc-400 truncate mt-0.5">{result.originalUrl}</p>
+            <p className="text-xs text-zinc-400 truncate mt-1">{result.originalUrl}</p>
           </div>
 
-          <div className="flex items-center gap-1.5 self-end sm:self-auto shrink-0">
+          <div className="flex items-center gap-2 self-end sm:self-auto shrink-0">
             <Button
               variant="outline"
               size="sm"
               onClick={handleCopy}
-              className="h-8 px-2.5 text-xs gap-1.5 border-zinc-800 hover:bg-zinc-800 text-zinc-200"
+              className="gap-1.5"
             >
               {copied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
               {copied ? 'Copied' : 'Copy'}
@@ -160,14 +138,14 @@ export default function ShortenForm({ onSuccess, showCustomAlias = true }: Short
               variant="outline"
               size="sm"
               onClick={() => setQrOpen(true)}
-              className="h-8 px-2.5 text-xs gap-1.5 border-zinc-800 hover:bg-zinc-800 text-zinc-200"
+              className="gap-1.5"
               title="View QR Code"
             >
               <QrCode className="h-3.5 w-3.5" />
               QR
             </Button>
           </div>
-        </div>
+        </Card>
       )}
 
       {result && (
@@ -181,4 +159,3 @@ export default function ShortenForm({ onSuccess, showCustomAlias = true }: Short
     </div>
   );
 }
-

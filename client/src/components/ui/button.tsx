@@ -8,17 +8,17 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: 'bg-zinc-50 text-zinc-900 shadow hover:bg-zinc-200 active:bg-zinc-300',
-        destructive: 'bg-red-900/40 text-red-400 border border-red-800/50 hover:bg-red-900/60',
-        outline: 'border border-zinc-800 bg-transparent hover:bg-zinc-900 hover:text-zinc-50 text-zinc-300',
-        secondary: 'bg-zinc-900 text-zinc-100 hover:bg-zinc-800 border border-zinc-800',
-        ghost: 'hover:bg-zinc-900 hover:text-zinc-50 text-zinc-400',
+        default: 'bg-zinc-100 text-zinc-950 shadow hover:bg-zinc-200',
+        destructive: 'bg-red-900/50 text-red-200 hover:bg-red-900/80',
+        outline: 'border border-zinc-800 bg-transparent hover:bg-zinc-900 hover:text-zinc-100 text-zinc-300',
+        secondary: 'bg-zinc-800 text-zinc-100 hover:bg-zinc-800/80',
+        ghost: 'hover:bg-zinc-900 hover:text-zinc-100 text-zinc-400',
         link: 'text-zinc-100 underline-offset-4 hover:underline',
       },
       size: {
         default: 'h-9 px-4 py-2',
         sm: 'h-8 rounded-md px-3 text-xs',
-        lg: 'h-11 rounded-md px-8 text-base',
+        lg: 'h-10 rounded-md px-8',
         icon: 'h-9 w-9',
       },
     },
@@ -44,4 +44,3 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 Button.displayName = 'Button';
 
 export { Button, buttonVariants };
-

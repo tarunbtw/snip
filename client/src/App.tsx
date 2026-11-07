@@ -4,6 +4,7 @@ import Navbar from '@/components/Navbar';
 import Landing from '@/pages/Landing';
 import Login from '@/pages/Login';
 import Dashboard from '@/pages/Dashboard';
+import LinkDetails from '@/pages/LinkDetails';
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
@@ -36,6 +37,14 @@ function AppRoutes() {
             element={
               <ProtectedRoute>
                 <Dashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/links/:id"
+            element={
+              <ProtectedRoute>
+                <LinkDetails />
               </ProtectedRoute>
             }
           />

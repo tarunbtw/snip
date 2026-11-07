@@ -1,135 +1,141 @@
 import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { BarChart3 } from 'lucide-react';
 
 interface ChartProps {
   data: { date: string; clicks: number }[];
+  title?: string;
+  subtitle?: string;
 }
 
-export default function ClicksChart({ data }: ChartProps) {
+export default function ClicksChart({
+  data,
+  title = 'Clicks Over Time',
+  subtitle,
+}: ChartProps) {
   const [range, setRange] = useState<'7d' | '30d'>('30d');
-  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const [hoveredDay, setHoveredDay] = useState<{ date: string; clicks: number; x: number } | null>(null);
 
   const filteredData = range === '7d' ? data.slice(-7) : data.slice(-30);
+  const totalClicks = filteredData.reduce((sum, d) => sum + d.clicks, 0);
+  const maxClicks = Math.max(...filteredData.map((d) => d.clicks), 1);
 
-  const maxClicks = Math.max(...filteredData.map((d) => d.clicks), 5);
-  const chartHeight = 160;
-  const chartWidth = 600;
-  const paddingX = 20;
-  const paddingY = 20;
-
-  const points = filteredData.map((d, i) => {
-    const x = paddingX + (i / Math.max(filteredData.length - 1, 1)) * (chartWidth - paddingX * 2);
-    const y = chartHeight - paddingY - (d.clicks / maxClicks) * (chartHeight - paddingY * 2);
-    return { x, y, ...d };
-  });
-
-  const pathD = points.reduce((acc, p, i) => {
-    return i === 0 ? `M ${p.x} ${p.y}` : `${acc} L ${p.x} ${p.y}`;
-  }, '');
-
-  const areaD = points.length > 0
-    ? `${pathD} L ${points[points.length - 1].x} ${chartHeight - paddingY} L ${points[0].x} ${chartHeight - paddingY} Z`
-    : '';
+  const formatDate = (dateStr: string) => {
+    try {
+      const parts = dateStr.split('-');
+      if (parts.length === 3) {
+        const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        const m = parseInt(parts[1], 10) - 1;
+        const d = parseInt(parts[2], 10);
+        return `${monthNames[m]} ${d}`;
+      }
+      return dateStr;
+    } catch {
+      return dateStr;
+    }
+  };
 
   return (
-    <Card className="bg-zinc-900/40 border-zinc-800">
-      <CardHeader className="flex flex-row items-center justify-between pb-3">
-        <div>
-          <CardTitle className="text-sm font-medium text-zinc-100">Clicks Over Time</CardTitle>
-          <p className="text-xs text-zinc-400 mt-0.5">Real-time aggregate engagement</p>
+    <Card className="border border-zinc-800/60 bg-zinc-900/30">
+      <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2">
+            <BarChart3 className="h-4 w-4 text-zinc-400" />
+            <CardTitle className="text-sm font-medium text-zinc-100">{title}</CardTitle>
+          </div>
+          <div className="flex items-baseline gap-2">
+            <span className="text-2xl font-bold tracking-tight text-zinc-100">{totalClicks}</span>
+            <span className="text-xs text-zinc-400">
+              {subtitle || `click${totalClicks === 1 ? '' : 's'} in the last ${range === '7d' ? '7 days' : '30 days'}`}
+            </span>
+          </div>
         </div>
-        <div className="flex gap-1 bg-zinc-900 p-0.5 rounded-md border border-zinc-800">
+
+        <div className="flex items-center gap-1 bg-zinc-900/80 p-1 rounded-xl border border-zinc-800/70 self-start sm:self-auto">
           <Button
-            variant={range === '7d' ? 'default' : 'ghost'}
+            variant={range === '7d' ? 'secondary' : 'ghost'}
             size="sm"
             onClick={() => setRange('7d')}
-            className="h-6 px-2 text-[11px]"
+            className={`h-7 px-3 text-xs rounded-lg transition-colors ${
+              range === '7d' ? 'bg-zinc-800 text-zinc-100 font-medium' : 'text-zinc-400 hover:text-zinc-200'
+            }`}
           >
             7d
           </Button>
           <Button
-            variant={range === '30d' ? 'default' : 'ghost'}
+            variant={range === '30d' ? 'secondary' : 'ghost'}
             size="sm"
             onClick={() => setRange('30d')}
-            className="h-6 px-2 text-[11px]"
+            className={`h-7 px-3 text-xs rounded-lg transition-colors ${
+              range === '30d' ? 'bg-zinc-800 text-zinc-100 font-medium' : 'text-zinc-400 hover:text-zinc-200'
+            }`}
           >
             30d
           </Button>
         </div>
       </CardHeader>
-      <CardContent className="pt-2">
-        <div className="relative w-full h-[180px]">
-          <svg viewBox={`0 0 ${chartWidth} ${chartHeight}`} className="w-full h-full overflow-visible">
-            <defs>
-              <linearGradient id="zincGradient" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#fafafa" stopOpacity="0.25" />
-                <stop offset="100%" stopColor="#fafafa" stopOpacity="0.0" />
-              </linearGradient>
-            </defs>
 
-            {/* Horizontal guide lines */}
-            {[0, 0.5, 1].map((ratio, i) => {
-              const y = paddingY + ratio * (chartHeight - paddingY * 2);
-              return (
-                <line
-                  key={i}
-                  x1={paddingX}
-                  y1={y}
-                  x2={chartWidth - paddingX}
-                  y2={y}
-                  stroke="#27272a"
-                  strokeDasharray="3 3"
-                />
-              );
-            })}
+      <CardContent className="pt-4">
+        {/* Bar chart area with gridlines */}
+        <div className="relative h-44 w-full flex items-end gap-1 sm:gap-1.5 pt-6 pb-2 px-1">
+          {/* Subtle background horizontal grid lines */}
+          <div className="absolute inset-x-1 inset-y-6 flex flex-col justify-between pointer-events-none opacity-30">
+            <div className="border-b border-dashed border-zinc-700 w-full" />
+            <div className="border-b border-dashed border-zinc-700 w-full" />
+            <div className="border-b border-zinc-700 w-full" />
+          </div>
 
-            {/* Area fill */}
-            {areaD && <path d={areaD} fill="url(#zincGradient)" />}
-
-            {/* Line */}
-            {pathD && <path d={pathD} fill="none" stroke="#fafafa" strokeWidth="2" strokeLinecap="round" />}
-
-            {/* Data points */}
-            {points.map((p, i) => (
-              <circle
-                key={i}
-                cx={p.x}
-                cy={p.y}
-                r={hoveredIndex === i ? 4 : 2.5}
-                fill="#fafafa"
-                className="transition-all cursor-pointer"
-                onMouseEnter={() => setHoveredIndex(i)}
-                onMouseLeave={() => setHoveredIndex(null)}
-              />
-            ))}
-          </svg>
-
-          {/* Hover tooltip */}
-          {hoveredIndex !== null && points[hoveredIndex] && (
+          {/* Tooltip */}
+          {hoveredDay && (
             <div
-              className="absolute pointer-events-none p-2 rounded-md bg-zinc-950 border border-zinc-800 text-[11px] shadow-xl z-10 -translate-x-1/2 -translate-y-full"
-              style={{
-                left: `${(points[hoveredIndex].x / chartWidth) * 100}%`,
-                top: `${(points[hoveredIndex].y / chartHeight) * 100 - 8}%`,
-              }}
+              className="absolute pointer-events-none -top-1 px-2.5 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800 text-[11px] shadow-xl z-20 -translate-x-1/2 flex items-center gap-2 whitespace-nowrap animate-in fade-in duration-150"
+              style={{ left: `${hoveredDay.x}%` }}
             >
-              <p className="text-zinc-400 font-mono">{points[hoveredIndex].date}</p>
-              <p className="font-semibold text-zinc-100">
-                {points[hoveredIndex].clicks} click{points[hoveredIndex].clicks === 1 ? '' : 's'}
-              </p>
+              <span className="text-zinc-400 font-mono">{formatDate(hoveredDay.date)}</span>
+              <span className="font-semibold text-zinc-100">
+                {hoveredDay.clicks} click{hoveredDay.clicks === 1 ? '' : 's'}
+              </span>
             </div>
           )}
+
+          {filteredData.map((item, index) => {
+            const hasClicks = item.clicks > 0;
+            const heightPercent = hasClicks
+              ? Math.max(Math.round((item.clicks / maxClicks) * 100), 12)
+              : 4; // subtle bottom tick when 0
+
+            const xPosition = ((index + 0.5) / filteredData.length) * 100;
+
+            return (
+              <div
+                key={item.date}
+                className="flex-1 h-full flex flex-col justify-end items-center group cursor-pointer relative z-10"
+                onMouseEnter={() => setHoveredDay({ date: item.date, clicks: item.clicks, x: xPosition })}
+                onMouseLeave={() => setHoveredDay(null)}
+              >
+                <div
+                  className={`w-full max-w-[22px] transition-all duration-200 ${
+                    hasClicks
+                      ? 'bg-zinc-100 group-hover:bg-white rounded-t-sm shadow-sm'
+                      : 'bg-zinc-800/60 group-hover:bg-zinc-700/80 rounded-sm'
+                  }`}
+                  style={{ height: `${heightPercent}%` }}
+                />
+              </div>
+            );
+          })}
         </div>
 
-        {/* Date labels */}
-        <div className="flex justify-between text-[10px] text-zinc-500 font-mono mt-1 px-2">
-          <span>{filteredData[0]?.date}</span>
-          <span>{filteredData[Math.floor(filteredData.length / 2)]?.date}</span>
-          <span>{filteredData[filteredData.length - 1]?.date}</span>
+        {/* Date scale */}
+        <div className="flex justify-between text-[11px] text-zinc-500 font-mono pt-2 border-t border-zinc-800/40 px-1">
+          <span>{formatDate(filteredData[0]?.date || '')}</span>
+          {filteredData.length > 10 && (
+            <span>{formatDate(filteredData[Math.floor(filteredData.length / 2)]?.date || '')}</span>
+          )}
+          <span>{formatDate(filteredData[filteredData.length - 1]?.date || '')}</span>
         </div>
       </CardContent>
     </Card>
   );
 }
-

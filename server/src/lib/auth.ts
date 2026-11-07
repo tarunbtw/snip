@@ -8,6 +8,11 @@ const isGoogleConfigured = Boolean(
   process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
 );
 
+const authSecret = process.env.BETTER_AUTH_SECRET;
+if (process.env.NODE_ENV === 'production' && !authSecret) {
+  throw new Error('FATAL: BETTER_AUTH_SECRET environment variable is required in production.');
+}
+
 export const auth = betterAuth({
   database: isDatabaseConnected
     ? drizzleAdapter(db, {
@@ -22,19 +27,18 @@ export const auth = betterAuth({
     : undefined,
   socialProviders: {
     google: {
-      clientId: process.env.GOOGLE_CLIENT_ID || 'mock-google-client-id',
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET || 'mock-google-client-secret',
+      clientId: process.env.GOOGLE_CLIENT_ID || '',
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET || '',
       enabled: isGoogleConfigured,
     },
   },
-  secret: process.env.BETTER_AUTH_SECRET || 'oxlinks-production-secret-key-zinc-monochrome-2026',
-  baseURL: process.env.BETTER_AUTH_URL || 'http://localhost:5000',
+  secret: authSecret || 'oxlinks-development-secret-key-change-in-production',
+  baseURL: process.env.BETTER_AUTH_URL || 'http://localhost:5001',
 });
 
-// ponytail: single session resolver function used across all routes
+// Production session resolver: verifies real Better Auth session
 export async function getAuthUser(req: FastifyRequest): Promise<{ id: string; name: string; email: string } | null> {
   try {
-    // 1. Try Better Auth session
     const session = await auth.api.getSession({
       headers: req.headers as unknown as Headers,
     });
@@ -45,27 +49,6 @@ export async function getAuthUser(req: FastifyRequest): Promise<{ id: string; na
         email: session.user.email,
       };
     }
-
-    // 2. Local development mock header fallback (e.g. x-mock-user-id or test session)
-    const mockUserId = req.headers['x-mock-user-id'] as string;
-    if (mockUserId) {
-      return {
-        id: mockUserId,
-        name: (req.headers['x-mock-user-name'] as string) || 'Developer',
-        email: (req.headers['x-mock-user-email'] as string) || 'dev@example.com',
-      };
-    }
-
-    // Check cookie for local dev mock session
-    const cookies = req.headers.cookie;
-    if (cookies?.includes('oxlinks_dev_user=')) {
-      const match = cookies.match(/oxlinks_dev_user=([^;]+)/);
-      if (match) {
-        const decoded = JSON.parse(decodeURIComponent(match[1]));
-        return decoded;
-      }
-    }
-
     return null;
   } catch {
     return null;

@@ -4,15 +4,15 @@ import * as schema from '../db/schema.js';
 import { eq, sql } from 'drizzle-orm';
 import { cache } from '../lib/redis.js';
 import { UAParser } from 'ua-parser-js';
-import { nanoid } from 'nanoid';
+import { generateId, isReservedSlug } from '../lib/shortener.js';
 
 export const redirectRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.get<{ Params: { code: string } }>('/:code', async (req, reply) => {
     const { code } = req.params;
 
-    // Ignore static assets or system paths
-    if (!code || code === 'favicon.ico' || code === 'robots.txt' || code.startsWith('api')) {
-      return reply.status(404).send({ error: 'Not found' });
+    // Ignore static assets, reserved paths, or API prefixes
+    if (!code || isReservedSlug(code) || code.startsWith('api')) {
+      return reply.callNotFound();
     }
 
     let targetUrl: string | null = null;
@@ -51,8 +51,16 @@ export const redirectRoutes: FastifyPluginAsync = async (fastify) => {
         if (urlRecord.expiresAt && urlRecord.expiresAt < new Date()) {
           return reply.status(410).send({ error: 'This link has expired' });
         }
-        // Cache in Redis for future hits
-        await cache.set(`url:${code}`, targetUrl, { ex: 86400 });
+        // Cache in Redis for future hits, bounded by link expiration (max 24h)
+        const maxTtl = 86400;
+        let cacheTtl = maxTtl;
+        if (urlRecord.expiresAt) {
+          const remainingSec = Math.floor((new Date(urlRecord.expiresAt).getTime() - Date.now()) / 1000);
+          cacheTtl = remainingSec > 0 ? Math.min(maxTtl, remainingSec) : 0;
+        }
+        if (cacheTtl > 0) {
+          await cache.set(`url:${code}`, targetUrl, { ex: cacheTtl });
+        }
       }
     }
 
@@ -92,7 +100,7 @@ export const redirectRoutes: FastifyPluginAsync = async (fastify) => {
 
         if (urlId) {
           const clickRecord: schema.Click = {
-            id: nanoid(12),
+            id: generateId(12),
             urlId,
             shortCode: code,
             timestamp: new Date(),

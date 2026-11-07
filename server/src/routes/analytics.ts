@@ -42,13 +42,12 @@ export const analyticsRoutes: FastifyPluginAsync = async (fastify) => {
 
     // 30 days clicks over time
     const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
-    const clicksOverTimeMap: Record<string, number> = {};
-
-    for (let i = 29; i >= 0; i--) {
-      const d = new Date(Date.now() - i * 24 * 60 * 60 * 1000);
-      const key = d.toISOString().split('T')[0];
-      clicksOverTimeMap[key] = 0;
-    }
+    const clicksOverTimeMap: Record<string, number> = Object.fromEntries(
+      Array.from({ length: 30 }, (_, i) => [
+        new Date(Date.now() - (29 - i) * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+        0,
+      ])
+    );
 
     userClicks.forEach((c) => {
       if (c.timestamp >= thirtyDaysAgo) {

@@ -1,14 +1,13 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Scissors, ArrowLeft, Sparkles } from 'lucide-react';
+import { Link as LinkIcon, ArrowLeft } from 'lucide-react';
 
 export default function Login() {
-  const { user, loginWithGoogle, devLogin } = useAuth();
+  const { user, loginWithGoogle } = useAuth();
   const navigate = useNavigate();
-  const [loading, setLoading] = useState(false);
 
   // If already logged in, redirect
   React.useEffect(() => {
@@ -17,23 +16,13 @@ export default function Login() {
     }
   }, [user, navigate]);
 
-  const handleDevLogin = async () => {
-    setLoading(true);
-    try {
-      await devLogin('Demo User', 'demo@oxlinks.dev');
-      navigate('/dashboard');
-    } finally {
-      setLoading(false);
-    }
-  };
-
   return (
-    <div className="min-h-[calc(100vh-3.5rem)] flex items-center justify-center px-4 py-12 relative">
+    <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center px-4 py-12 relative">
       <div className="w-full max-w-sm space-y-6">
         <div className="text-center space-y-2">
           <Link to="/" className="inline-flex items-center gap-2 group mb-2">
-            <div className="h-8 w-8 rounded-md bg-zinc-900 border border-zinc-800 flex items-center justify-center">
-              <Scissors className="h-4 w-4 text-zinc-100" />
+            <div className="h-9 w-9 rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-center shadow-sm group-hover:border-zinc-700 transition-colors">
+              <LinkIcon className="h-4 w-4 text-zinc-100" />
             </div>
             <span className="font-semibold text-lg text-zinc-100">
               oxlinks<span className="text-zinc-500">.</span>
@@ -41,7 +30,7 @@ export default function Login() {
           </Link>
         </div>
 
-        <Card className="bg-zinc-900/60 border-zinc-800 shadow-2xl backdrop-blur-md">
+        <Card className="shadow-2xl">
           <CardHeader className="text-center pb-4">
             <CardTitle className="text-xl text-zinc-100">Sign in to your account</CardTitle>
             <CardDescription className="text-xs text-zinc-400">
@@ -52,7 +41,7 @@ export default function Login() {
             {/* Google OAuth Button */}
             <Button
               onClick={loginWithGoogle}
-              className="w-full h-10 bg-zinc-100 text-zinc-900 hover:bg-zinc-200 gap-3 font-medium text-xs sm:text-sm"
+              className="w-full h-10 gap-3 font-medium text-xs sm:text-sm shadow-sm"
             >
               <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24">
                 <path
@@ -75,26 +64,6 @@ export default function Login() {
               Continue with Google
             </Button>
 
-            <div className="relative my-2">
-              <div className="absolute inset-0 flex items-center">
-                <span className="w-full border-t border-zinc-800" />
-              </div>
-              <div className="relative flex justify-center text-[10px] uppercase">
-                <span className="bg-zinc-950 px-2 text-zinc-500 font-mono">or test locally</span>
-              </div>
-            </div>
-
-            {/* Quick Demo Login */}
-            <Button
-              variant="outline"
-              onClick={handleDevLogin}
-              disabled={loading}
-              className="w-full h-9 border-zinc-800 hover:bg-zinc-800/80 text-zinc-300 text-xs gap-2"
-            >
-              <Sparkles className="h-3.5 w-3.5 text-zinc-400" />
-              One-Click Demo Session
-            </Button>
-
             <p className="text-[11px] text-zinc-500 text-center leading-relaxed pt-2">
               By continuing, you agree to oxlinks's terms and privacy policy. No tracking cookies or data resale.
             </p>
@@ -114,4 +83,3 @@ export default function Login() {
     </div>
   );
 }
-

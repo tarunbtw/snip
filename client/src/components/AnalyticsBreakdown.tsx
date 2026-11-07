@@ -25,7 +25,7 @@ function BreakdownList({
   const total = items.reduce((acc, curr) => acc + curr.value, 0) || 1;
 
   return (
-    <Card className="bg-zinc-900/40 border-zinc-800">
+    <Card>
       <CardHeader className="flex flex-row items-center justify-between pb-3">
         <CardTitle className="text-sm font-medium text-zinc-100 flex items-center gap-2">
           <Icon className="h-4 w-4 text-zinc-400" />

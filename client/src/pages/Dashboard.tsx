@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import { api, type UrlItem, type DashboardData } from '@/lib/api';
 import ShortenForm from '@/components/ShortenForm';
@@ -19,6 +20,7 @@ import {
   QrCode,
   ExternalLink,
   RefreshCw,
+  BarChart2,
 } from 'lucide-react';
 
 function MetricCard({
@@ -31,13 +33,13 @@ function MetricCard({
   value: string | number;
 }) {
   return (
-    <Card className="bg-zinc-900/40 border-zinc-800">
-      <CardContent className="p-4 sm:p-5 flex items-center justify-between">
+    <Card>
+      <CardContent className="p-5 flex items-center justify-between">
         <div className="space-y-1">
           <p className="text-xs text-zinc-400">{label}</p>
           <p className="text-2xl font-bold tracking-tight text-zinc-100">{value}</p>
         </div>
-        <div className="h-9 w-9 rounded-md bg-zinc-800/80 border border-zinc-750 flex items-center justify-center">
+        <div className="h-10 w-10 rounded-xl bg-zinc-850/80 border border-zinc-750 flex items-center justify-center shadow-sm">
           <Icon className="h-4 w-4 text-zinc-300" />
         </div>
       </CardContent>
@@ -47,6 +49,7 @@ function MetricCard({
 
 export default function Dashboard() {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [urls, setUrls] = useState<UrlItem[]>([]);
   const [dashboard, setDashboard] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -97,8 +100,8 @@ export default function Dashboard() {
 
   if (loading) {
     return (
-      <div className="min-h-[calc(100vh-3.5rem)] flex items-center justify-center">
-        <div className="h-6 w-6 border-2 border-zinc-400 border-t-zinc-100 rounded-full animate-spin" />
+      <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center">
+        <div className="h-6 w-6 border-2 border-zinc-500 border-t-zinc-100 rounded-full animate-spin" />
       </div>
     );
   }
@@ -120,7 +123,7 @@ export default function Dashboard() {
           size="sm"
           onClick={handleRefresh}
           disabled={refreshing}
-          className="self-start sm:self-auto gap-1.5 border-zinc-800 text-zinc-300 hover:bg-zinc-900"
+          className="self-start sm:self-auto gap-1.5"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} />
           Refresh
@@ -128,9 +131,9 @@ export default function Dashboard() {
       </div>
 
       {/* Quick Shorten Bar */}
-      <Card className="bg-zinc-900/30 border-zinc-850 p-4">
+      <div className="py-2">
         <ShortenForm onSuccess={loadData} />
-      </Card>
+      </div>
 
       {/* Metrics Row */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
@@ -153,11 +156,11 @@ export default function Dashboard() {
       )}
 
       {/* Links Management Table */}
-      <Card className="bg-zinc-900/40 border-zinc-800 overflow-hidden">
-        <div className="p-4 sm:p-5 flex items-center justify-between border-b border-zinc-850">
+      <Card className="overflow-hidden">
+        <div className="p-5 flex items-center justify-between border-b border-zinc-800/40">
           <div>
             <h2 className="text-base font-semibold text-zinc-100">Your Short Links</h2>
-            <p className="text-xs text-zinc-400 mt-0.5">Manage, share, and track all your destinations</p>
+            <p className="text-xs text-zinc-400 mt-0.5">Click any row to inspect per-link metrics and activity</p>
           </div>
           <Badge variant="secondary" className="font-mono text-xs">
             {urls.length} link{urls.length === 1 ? '' : 's'}
@@ -166,7 +169,7 @@ export default function Dashboard() {
 
         {urls.length === 0 ? (
           <div className="p-12 text-center space-y-3">
-            <div className="h-10 w-10 mx-auto rounded-full bg-zinc-800/80 flex items-center justify-center">
+            <div className="h-10 w-10 mx-auto rounded-xl bg-zinc-850/80 flex items-center justify-center">
               <Link2 className="h-5 w-5 text-zinc-400" />
             </div>
             <p className="text-sm text-zinc-300 font-medium">No links created yet</p>
@@ -177,28 +180,36 @@ export default function Dashboard() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-zinc-950/60 text-zinc-400 border-b border-zinc-850">
+              <thead className="bg-zinc-950/40 text-zinc-400 border-b border-zinc-800/40">
                 <tr>
-                  <th className="px-4 py-3 font-medium">Short Link</th>
-                  <th className="px-4 py-3 font-medium hidden md:table-cell">Original URL</th>
-                  <th className="px-4 py-3 font-medium">Clicks</th>
-                  <th className="px-4 py-3 font-medium hidden sm:table-cell">Created</th>
-                  <th className="px-4 py-3 font-medium text-right">Actions</th>
+                  <th className="px-5 py-3.5 font-medium">Short Link</th>
+                  <th className="px-5 py-3.5 font-medium hidden md:table-cell">Original URL</th>
+                  <th className="px-5 py-3.5 font-medium">Clicks</th>
+                  <th className="px-5 py-3.5 font-medium hidden sm:table-cell">Created</th>
+                  <th className="px-5 py-3.5 font-medium text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-850/60">
+              <tbody className="divide-y divide-zinc-850/40">
                 {urls.map((link) => (
-                  <tr key={link.id} className="hover:bg-zinc-900/50 transition-colors">
-                    <td className="px-4 py-3.5">
-                      <div className="flex items-center gap-1.5 font-mono">
+                  <tr
+                    key={link.id}
+                    onClick={() => navigate(`/links/${link.id}`)}
+                    className="group hover:bg-zinc-850/50 cursor-pointer transition-colors"
+                  >
+                    <td className="px-5 py-4">
+                      <div className="flex items-center gap-2 font-mono">
+                        <span className="font-semibold text-zinc-100 group-hover:text-white group-hover:underline">
+                          /{link.shortCode}
+                        </span>
                         <a
                           href={link.shortUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="font-medium text-zinc-200 hover:text-zinc-50 hover:underline flex items-center gap-1"
+                          onClick={(e) => e.stopPropagation()}
+                          className="text-zinc-500 hover:text-zinc-200 p-0.5 rounded transition-colors"
+                          title="Visit destination"
                         >
-                          /{link.shortCode}
-                          <ExternalLink className="h-3 w-3 text-zinc-500" />
+                          <ExternalLink className="h-3 w-3" />
                         </a>
                       </div>
                       <p className="text-[11px] text-zinc-500 truncate max-w-[200px] md:hidden mt-0.5">
@@ -206,29 +217,40 @@ export default function Dashboard() {
                       </p>
                     </td>
 
-                    <td className="px-4 py-3.5 hidden md:table-cell">
+                    <td className="px-5 py-4 hidden md:table-cell">
                       <p className="text-zinc-400 truncate max-w-[280px]" title={link.originalUrl}>
                         {link.originalUrl}
                       </p>
                     </td>
 
-                    <td className="px-4 py-3.5">
+                    <td className="px-5 py-4">
                       <Badge variant="outline" className="font-mono text-zinc-300 bg-zinc-900/60">
                         {link.clicks}
                       </Badge>
                     </td>
 
-                    <td className="px-4 py-3.5 hidden sm:table-cell text-zinc-400 font-mono text-[11px]">
+                    <td className="px-5 py-4 hidden sm:table-cell text-zinc-400 font-mono text-[11px]">
                       {new Date(link.createdAt).toLocaleDateString()}
                     </td>
 
-                    <td className="px-4 py-3.5 text-right">
+                    <td className="px-5 py-4 text-right" onClick={(e) => e.stopPropagation()}>
                       <div className="inline-flex items-center gap-1">
                         <Button
                           variant="ghost"
                           size="sm"
+                          onClick={() => navigate(`/links/${link.id}`)}
+                          className="h-8 px-2 text-xs gap-1"
+                          title="View detailed stats"
+                        >
+                          <BarChart2 className="h-3.5 w-3.5" />
+                          <span className="hidden sm:inline">Stats</span>
+                        </Button>
+
+                        <Button
+                          variant="ghost"
+                          size="sm"
                           onClick={() => handleCopy(link.shortUrl, link.id)}
-                          className="h-7 w-7 p-0 text-zinc-400 hover:text-zinc-100"
+                          className="h-8 w-8 p-0"
                           title="Copy link"
                         >
                           {copiedId === link.id ? (
@@ -242,7 +264,7 @@ export default function Dashboard() {
                           variant="ghost"
                           size="sm"
                           onClick={() => setSelectedQr({ url: link.shortUrl, code: link.shortCode })}
-                          className="h-7 w-7 p-0 text-zinc-400 hover:text-zinc-100"
+                          className="h-8 w-8 p-0"
                           title="View QR Code"
                         >
                           <QrCode className="h-3.5 w-3.5" />
@@ -252,7 +274,7 @@ export default function Dashboard() {
                           variant="ghost"
                           size="sm"
                           onClick={() => handleDelete(link.id)}
-                          className="h-7 w-7 p-0 text-zinc-500 hover:text-red-400"
+                          className="h-8 w-8 p-0 text-zinc-500 hover:text-red-400"
                           title="Delete link"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
@@ -279,4 +301,3 @@ export default function Dashboard() {
     </div>
   );
 }
-

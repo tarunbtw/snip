@@ -3,9 +3,8 @@ import { db, isDatabaseConnected, memoryStore } from '../db/index.js';
 import * as schema from '../db/schema.js';
 import { eq, desc } from 'drizzle-orm';
 import { cache } from '../lib/redis.js';
-import { generateShortCode, isValidCustomCode, validateUrl } from '../lib/shortener.js';
+import { generateShortCode, generateId, isValidCustomCode, isReservedSlug, validateUrl } from '../lib/shortener.js';
 import { getAuthUser } from '../lib/auth.js';
-import { nanoid } from 'nanoid';
 
 export const urlRoutes: FastifyPluginAsync = async (fastify) => {
   // POST /api/urls/shorten — create short link
@@ -34,6 +33,12 @@ export const urlRoutes: FastifyPluginAsync = async (fastify) => {
     let shortCode = customCode?.trim();
 
     if (shortCode) {
+      if (isReservedSlug(shortCode)) {
+        return reply.status(400).send({
+          error: 'This alias is reserved for system use. Please choose another.',
+        });
+      }
+
       if (!isValidCustomCode(shortCode)) {
         return reply.status(400).send({
           error: 'Custom code must be 3-30 characters containing only letters, numbers, hyphens, and underscores',
@@ -78,7 +83,7 @@ export const urlRoutes: FastifyPluginAsync = async (fastify) => {
     }
 
     const user = await getAuthUser(req);
-    const id = nanoid(12);
+    const id = generateId(12);
     // Unauthenticated links expire in 30 days; authenticated links are permanent
     const expiresAt = user ? null : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
 
@@ -99,10 +104,18 @@ export const urlRoutes: FastifyPluginAsync = async (fastify) => {
       await memoryStore.createUrl(newUrl);
     }
 
-    // Cache in Redis for sub-millisecond redirect lookups (24h TTL)
-    await cache.set(`url:${shortCode}`, originalUrl, { ex: 86400 });
+    // Expiration-aware Redis cache TTL (max 24h, or bounded by expiration)
+    const maxTtl = 86400;
+    let cacheTtl = maxTtl;
+    if (expiresAt) {
+      const remainingSec = Math.floor((expiresAt.getTime() - Date.now()) / 1000);
+      cacheTtl = remainingSec > 0 ? Math.min(maxTtl, remainingSec) : 0;
+    }
+    if (cacheTtl > 0) {
+      await cache.set(`url:${shortCode}`, originalUrl, { ex: cacheTtl });
+    }
 
-    const host = req.headers.host || 'localhost:5000';
+    const host = req.headers.host || 'localhost:5001';
     const protocol = req.headers['x-forwarded-proto'] || 'http';
     const shortUrl = `${protocol}://${host}/${shortCode}`;
 
@@ -135,7 +148,7 @@ export const urlRoutes: FastifyPluginAsync = async (fastify) => {
       userUrls = await memoryStore.getUrlsByUserId(user.id);
     }
 
-    const host = req.headers.host || 'localhost:5000';
+    const host = req.headers.host || 'localhost:5001';
     const protocol = req.headers['x-forwarded-proto'] || 'http';
 
     return userUrls.map((u) => ({
@@ -147,6 +160,96 @@ export const urlRoutes: FastifyPluginAsync = async (fastify) => {
       createdAt: u.createdAt,
       expiresAt: u.expiresAt,
     }));
+  });
+
+  // GET /api/urls/:id/stats — detailed stats for a specific URL
+  fastify.get<{ Params: { id: string } }>('/:id/stats', async (req, reply) => {
+    const user = await getAuthUser(req);
+    if (!user) {
+      return reply.status(401).send({ error: 'Unauthorized' });
+    }
+
+    const { id } = req.params;
+    let urlRecord: schema.Url | null = null;
+    let urlClicks: schema.Click[] = [];
+
+    if (isDatabaseConnected) {
+      const rows = await db
+        .select()
+        .from(schema.urls)
+        .where(eq(schema.urls.id, id))
+        .limit(1);
+      if (rows.length === 0 || rows[0].userId !== user.id) {
+        return reply.status(404).send({ error: 'URL not found or unauthorized' });
+      }
+      urlRecord = rows[0];
+      urlClicks = await db
+        .select()
+        .from(schema.clicks)
+        .where(eq(schema.clicks.urlId, id))
+        .orderBy(desc(schema.clicks.timestamp));
+    } else {
+      const u = memoryStore.urls.get(id);
+      if (!u || u.userId !== user.id) {
+        return reply.status(404).send({ error: 'URL not found or unauthorized' });
+      }
+      urlRecord = u;
+      urlClicks = (memoryStore.clicks.get(id) || []).slice().reverse();
+    }
+
+    const host = req.headers.host || 'localhost:5001';
+    const protocol = req.headers['x-forwarded-proto'] || 'http';
+    const shortUrl = `${protocol}://${host}/${urlRecord.shortCode}`;
+
+    const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+    const clicksOverTimeMap: Record<string, number> = Object.fromEntries(
+      Array.from({ length: 30 }, (_, i) => [
+        new Date(Date.now() - (29 - i) * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+        0,
+      ])
+    );
+
+    urlClicks.forEach((c) => {
+      const ts = new Date(c.timestamp);
+      if (ts >= thirtyDaysAgo) {
+        const key = ts.toISOString().split('T')[0];
+        if (clicksOverTimeMap[key] !== undefined) {
+          clicksOverTimeMap[key]++;
+        }
+      }
+    });
+
+    const chartData = Object.entries(clicksOverTimeMap).map(([date, clicks]) => ({
+      date,
+      clicks,
+    }));
+
+    const browsers: Record<string, number> = {};
+    const devices: Record<string, number> = {};
+    const referrers: Record<string, number> = {};
+
+    urlClicks.forEach((c) => {
+      browsers[c.browser || 'Unknown'] = (browsers[c.browser || 'Unknown'] || 0) + 1;
+      devices[c.device || 'Desktop'] = (devices[c.device || 'Desktop'] || 0) + 1;
+      referrers[c.referrer || 'Direct'] = (referrers[c.referrer || 'Direct'] || 0) + 1;
+    });
+
+    return {
+      url: {
+        id: urlRecord.id,
+        shortCode: urlRecord.shortCode,
+        originalUrl: urlRecord.originalUrl,
+        shortUrl,
+        clicks: urlRecord.clicks,
+        createdAt: urlRecord.createdAt,
+        expiresAt: urlRecord.expiresAt,
+      },
+      chartData,
+      recentClicks: urlClicks.slice(0, 20),
+      browsers: Object.entries(browsers).map(([name, value]) => ({ name, value })),
+      devices: Object.entries(devices).map(([name, value]) => ({ name, value })),
+      referrers: Object.entries(referrers).map(([name, value]) => ({ name, value })),
+    };
   });
 
   // DELETE /api/urls/:id — delete a URL

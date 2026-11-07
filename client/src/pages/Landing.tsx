@@ -1,38 +1,36 @@
 import { Link } from 'react-router-dom';
 import ShortenForm from '@/components/ShortenForm';
 import { Card, CardContent } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Zap, ShieldCheck, BarChart3, QrCode, ArrowRight } from 'lucide-react';
 
 export default function Landing() {
   return (
-    <div className="relative min-h-[calc(100vh-3.5rem)] flex flex-col justify-between">
-      {/* Background grid */}
-      <div
-        className="fixed inset-0 pointer-events-none opacity-[0.035]"
-        style={{
-          backgroundImage: `linear-gradient(#fafafa 1px, transparent 1px), linear-gradient(90deg, #fafafa 1px, transparent 1px)`,
-          backgroundSize: '48px 48px',
-        }}
-      />
+    <div className="relative min-h-[calc(100vh-4rem)] flex flex-col justify-between overflow-hidden">
+      {/* Subtle ambient lighting */}
+      <div className="fixed inset-0 pointer-events-none overflow-hidden">
+        <div className="absolute top-24 left-1/2 -translate-x-1/2 w-[640px] h-[340px] bg-zinc-800/10 blur-[130px] rounded-full" />
+      </div>
 
       {/* Hero Section */}
-      <section className="relative pt-16 sm:pt-24 pb-16 px-4 sm:px-6">
+      <section className="relative pt-16 sm:pt-28 pb-20 px-4 sm:px-6">
         <div className="max-w-4xl mx-auto text-center space-y-6">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-xs text-zinc-300">
-            <span className="h-1.5 w-1.5 rounded-full bg-zinc-100 animate-pulse" />
-            <span>Fastify & Upstash Redis Engine</span>
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-zinc-900/60 border border-zinc-800/60 text-xs text-zinc-300 backdrop-blur-md">
+            <span className="h-1.5 w-1.5 rounded-full bg-zinc-300" />
+            <span>Simple, fast link shortening</span>
           </div>
 
-          <h1 className="text-4xl sm:text-6xl font-bold tracking-tight text-zinc-100 leading-[1.15]">
-            Shorten links. <br className="hidden sm:inline" />
-            <span className="text-zinc-400">Measure impact.</span> Zero noise.
+          <h1 className="text-4xl sm:text-6xl md:text-7xl font-bold tracking-tight text-zinc-100 leading-[1.12]">
+            Shorten links.
+            <br />
+            <span className="bg-gradient-to-r from-zinc-200 via-zinc-400 to-zinc-500 bg-clip-text text-transparent">
+              Track every click.
+            </span>
           </h1>
 
-          <p className="text-sm sm:text-base text-zinc-400 max-w-xl mx-auto leading-relaxed">
-            High-performance URL shortening with sub-millisecond redirection,
-            real-time click analytics, and custom branded aliases.
+          <p className="text-base sm:text-lg text-zinc-400 max-w-xl mx-auto leading-relaxed">
+            Create clean, memorable links in seconds. Get real-time click insights,
+            instant QR codes, and custom aliases without the clutter.
           </p>
 
           <div className="pt-4">
@@ -40,92 +38,110 @@ export default function Landing() {
           </div>
 
           <p className="text-xs text-zinc-500">
-            Free and instant. No credit card or account required.{' '}
+            Free to use. No credit card required.{' '}
             <Link to="/login" className="text-zinc-300 underline underline-offset-4 hover:text-zinc-100">
               Sign in with Google
             </Link>{' '}
-            for permanent links & full dashboard.
+            for permanent links and full analytics.
           </p>
         </div>
       </section>
 
       {/* Feature Highlights */}
-      <section className="relative py-16 px-4 sm:px-6 border-t border-zinc-900 bg-zinc-950/60">
-        <div className="max-w-5xl mx-auto space-y-8">
+      <section className="relative py-20 px-4 sm:px-6">
+        <div className="max-w-5xl mx-auto space-y-12">
           <div className="text-center space-y-2">
-            <h2 className="text-xl sm:text-2xl font-bold text-zinc-100 tracking-tight">
-              Built for speed and reliability
+            <h2 className="text-2xl sm:text-3xl font-bold text-zinc-100 tracking-tight">
+              Everything you need, nothing you do not
             </h2>
             <p className="text-xs sm:text-sm text-zinc-400 max-w-md mx-auto">
-              Engineered with clean TypeScript, Fastify, Upstash Redis, and Neon Postgres.
+              Designed for speed, clarity, and precision.
             </p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <Card className="bg-zinc-900/40 border-zinc-800 hover:border-zinc-700 transition-colors">
-              <CardContent className="p-5 space-y-2.5">
-                <div className="h-8 w-8 rounded-md bg-zinc-800 border border-zinc-700 flex items-center justify-center">
+            <Card className="hover:border-zinc-700/60 transition-all duration-300 hover:translate-y-[-2px]">
+              <CardContent className="p-6 space-y-3">
+                <div className="h-9 w-9 rounded-xl bg-zinc-850/80 border border-zinc-750 flex items-center justify-center shadow-sm">
                   <Zap className="h-4 w-4 text-zinc-100" />
                 </div>
-                <h3 className="font-semibold text-sm text-zinc-200">Sub-2ms Redirects</h3>
+                <h3 className="font-semibold text-sm text-zinc-100">Instant Redirection</h3>
                 <p className="text-xs text-zinc-400 leading-relaxed">
-                  Cached in Redis with 24-hour TTL for instantaneous edge redirection.
+                  Sub-millisecond routing with edge caching so your audience never waits.
                 </p>
               </CardContent>
             </Card>
 
-            <Card className="bg-zinc-900/40 border-zinc-800 hover:border-zinc-700 transition-colors">
-              <CardContent className="p-5 space-y-2.5">
-                <div className="h-8 w-8 rounded-md bg-zinc-800 border border-zinc-700 flex items-center justify-center">
+            <Card className="hover:border-zinc-700/60 transition-all duration-300 hover:translate-y-[-2px]">
+              <CardContent className="p-6 space-y-3">
+                <div className="h-9 w-9 rounded-xl bg-zinc-850/80 border border-zinc-750 flex items-center justify-center shadow-sm">
                   <BarChart3 className="h-4 w-4 text-zinc-100" />
                 </div>
-                <h3 className="font-semibold text-sm text-zinc-200">Click Analytics</h3>
+                <h3 className="font-semibold text-sm text-zinc-100">Click Analytics</h3>
                 <p className="text-xs text-zinc-400 leading-relaxed">
-                  Non-blocking background ingestion tracks referrers, devices, browsers, and geographic regions.
+                  Clean breakdown of clicks by device, browser, referrer, and geographic location.
                 </p>
               </CardContent>
             </Card>
 
-            <Card className="bg-zinc-900/40 border-zinc-800 hover:border-zinc-700 transition-colors">
-              <CardContent className="p-5 space-y-2.5">
-                <div className="h-8 w-8 rounded-md bg-zinc-800 border border-zinc-700 flex items-center justify-center">
+            <Card className="hover:border-zinc-700/60 transition-all duration-300 hover:translate-y-[-2px]">
+              <CardContent className="p-6 space-y-3">
+                <div className="h-9 w-9 rounded-xl bg-zinc-850/80 border border-zinc-750 flex items-center justify-center shadow-sm">
                   <QrCode className="h-4 w-4 text-zinc-100" />
                 </div>
-                <h3 className="font-semibold text-sm text-zinc-200">Instant QR Codes</h3>
+                <h3 className="font-semibold text-sm text-zinc-100">Scan-Ready QR Codes</h3>
                 <p className="text-xs text-zinc-400 leading-relaxed">
-                  Generate scan-ready high-contrast monochrome QR codes for every link instantly.
+                  High-contrast QR codes ready for physical print, slides, or digital screens.
                 </p>
               </CardContent>
             </Card>
 
-            <Card className="bg-zinc-900/40 border-zinc-800 hover:border-zinc-700 transition-colors">
-              <CardContent className="p-5 space-y-2.5">
-                <div className="h-8 w-8 rounded-md bg-zinc-800 border border-zinc-700 flex items-center justify-center">
+            <Card className="hover:border-zinc-700/60 transition-all duration-300 hover:translate-y-[-2px]">
+              <CardContent className="p-6 space-y-3">
+                <div className="h-9 w-9 rounded-xl bg-zinc-850/80 border border-zinc-750 flex items-center justify-center shadow-sm">
                   <ShieldCheck className="h-4 w-4 text-zinc-100" />
                 </div>
-                <h3 className="font-semibold text-sm text-zinc-200">SSRF & Rate Limiting</h3>
+                <h3 className="font-semibold text-sm text-zinc-100">Safe & Protected</h3>
                 <p className="text-xs text-zinc-400 leading-relaxed">
-                  Strict URL normalization, loopback address blocking, and sliding window rate limiting.
+                  Strict URL normalization, loopback address blocking, and rate limiting.
                 </p>
               </CardContent>
             </Card>
           </div>
+
+          {/* Clean Metric Strip */}
+          <div className="max-w-3xl mx-auto rounded-2xl bg-zinc-900/30 border border-zinc-800/40 p-6 backdrop-blur-xl">
+            <div className="grid grid-cols-3 gap-4 text-center divide-x divide-zinc-800/50">
+              <div className="space-y-1">
+                <p className="text-2xl sm:text-3xl font-bold text-zinc-100 tracking-tight">&lt; 2ms</p>
+                <p className="text-[11px] sm:text-xs text-zinc-500">Redirect latency</p>
+              </div>
+              <div className="space-y-1">
+                <p className="text-2xl sm:text-3xl font-bold text-zinc-100 tracking-tight">99.9%</p>
+                <p className="text-[11px] sm:text-xs text-zinc-500">Uptime reliability</p>
+              </div>
+              <div className="space-y-1">
+                <p className="text-2xl sm:text-3xl font-bold text-zinc-100 tracking-tight">0</p>
+                <p className="text-[11px] sm:text-xs text-zinc-500">Third-party trackers</p>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* Bottom CTA */}
-      <section className="relative py-14 px-4 sm:px-6 border-t border-zinc-900">
-        <div className="max-w-3xl mx-auto text-center space-y-4">
-          <h2 className="text-2xl font-bold text-zinc-100 tracking-tight">
-            Ready to organize and track your links?
+      {/* Clean CTA Box */}
+      <section className="relative py-16 px-4 sm:px-6">
+        <div className="max-w-3xl mx-auto rounded-3xl bg-zinc-900/30 border border-zinc-800/50 p-8 sm:p-12 text-center space-y-5 backdrop-blur-xl">
+          <h2 className="text-2xl sm:text-3xl font-bold text-zinc-100 tracking-tight">
+            Ready to streamline your links?
           </h2>
-          <p className="text-xs sm:text-sm text-zinc-400">
-            Sign in with your Google account to access your full analytics dashboard.
+          <p className="text-xs sm:text-sm text-zinc-400 max-w-md mx-auto leading-relaxed">
+            Create an account to track clicks, build custom short links, and manage your URLs with a clean dashboard.
           </p>
           <div className="pt-2">
             <Link to="/login">
-              <Button size="lg" className="bg-zinc-100 text-zinc-900 hover:bg-zinc-200 gap-2 font-medium">
-                Open Dashboard
+              <Button size="lg" className="rounded-xl bg-zinc-100 text-zinc-950 hover:bg-white gap-2 font-medium shadow-md">
+                Get Started Free
                 <ArrowRight className="h-4 w-4" />
               </Button>
             </Link>
@@ -133,14 +149,13 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="border-t border-zinc-900 py-6 px-4 sm:px-6 text-center text-xs text-zinc-500">
+      {/* Clean Footer without horizontal lines */}
+      <footer className="py-8 px-4 sm:px-6 text-center text-xs text-zinc-500">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p>oxlinks. — High performance URL Shortener</p>
-          <p className="font-mono text-[11px] text-zinc-600">TypeScript · Fastify · Upstash · Neon</p>
+          <p className="text-zinc-400">oxlinks. Simple, fast link shortening.</p>
+          <p className="text-zinc-600">All rights reserved.</p>
         </div>
       </footer>
     </div>
   );
 }
-

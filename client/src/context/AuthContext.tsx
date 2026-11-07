@@ -11,7 +11,6 @@ interface AuthContextType {
   user: User | null;
   loading: boolean;
   loginWithGoogle: () => void;
-  devLogin: (name?: string, email?: string) => Promise<void>;
   logout: () => Promise<void>;
 }
 
@@ -35,26 +34,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       });
   }, []);
 
-  const loginWithGoogle = () => {
-    // Better Auth Google OAuth entrypoint
-    window.location.href = '/api/auth/sign-in/social?provider=google';
-  };
+  const authBase = (import.meta.env.VITE_API_URL ? `${import.meta.env.VITE_API_URL}/auth` : '/api/auth').replace(/\/$/, '');
 
-  const devLogin = async (name?: string, email?: string) => {
-    const res = await api.devLogin(name, email);
-    setUser(res.user);
+  const loginWithGoogle = () => {
+    // Better Auth Google OAuth entrypoint with callback to dashboard
+    window.location.href = `${authBase}/sign-in/social?provider=google&callbackURL=/dashboard`;
   };
 
   const logout = async () => {
-    await api.devLogout();
     try {
-      await fetch('/api/auth/sign-out', { method: 'POST', credentials: 'include' });
+      await fetch(`${authBase}/sign-out`, { method: 'POST', credentials: 'include' });
     } catch {}
     setUser(null);
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, loginWithGoogle, devLogin, logout }}>
+    <AuthContext.Provider value={{ user, loading, loginWithGoogle, logout }}>
       {children}
     </AuthContext.Provider>
   );

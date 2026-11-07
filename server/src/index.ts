@@ -3,6 +3,10 @@ import Fastify from 'fastify';
 import cors from '@fastify/cors';
 import cookie from '@fastify/cookie';
 import rateLimit from '@fastify/rate-limit';
+import fastifyStatic from '@fastify/static';
+import path from 'node:path';
+import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { urlRoutes } from './routes/urls.js';
 import { analyticsRoutes } from './routes/analytics.js';
 import { redirectRoutes } from './routes/redirect.js';
@@ -10,7 +14,10 @@ import { auth, getAuthUser } from './lib/auth.js';
 import { isDatabaseConnected } from './db/index.js';
 import { isUpstashConnected } from './lib/redis.js';
 
-const PORT = parseInt(process.env.PORT || '5000', 10);
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+const PORT = parseInt(process.env.PORT || '5001', 10);
 const HOST = process.env.HOST || '0.0.0.0';
 
 async function bootstrap() {
@@ -21,8 +28,15 @@ async function bootstrap() {
   });
 
   // CORS configuration
+  const allowedOrigins = [
+    'http://localhost:5173',
+    'http://localhost:3000',
+    process.env.CLIENT_URL,
+    process.env.FRONTEND_URL,
+  ].filter(Boolean) as string[];
+
   await fastify.register(cors, {
-    origin: ['http://localhost:5173', 'http://localhost:3000'],
+    origin: allowedOrigins,
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   });
@@ -96,33 +110,36 @@ async function bootstrap() {
     return { user };
   });
 
-  // Development bypass login (for instant local testing without live Google OAuth keys)
-  fastify.post<{ Body: { email?: string; name?: string } }>('/api/auth/dev-login', async (req, reply) => {
-    const email = req.body?.email || 'demo@oxlinks.dev';
-    const name = req.body?.name || 'Oxlinks Explorer';
-    const user = { id: `usr_${Date.now()}`, name, email };
-
-    reply.setCookie('oxlinks_dev_user', JSON.stringify(user), {
-      path: '/',
-      httpOnly: false,
-      sameSite: 'lax',
-      maxAge: 30 * 24 * 60 * 60,
-    });
-
-    return { user };
-  });
-
-  fastify.post('/api/auth/dev-logout', async (req, reply) => {
-    reply.clearCookie('oxlinks_dev_user', { path: '/' });
-    return { success: true };
-  });
-
   // API Routes
   await fastify.register(urlRoutes, { prefix: '/api/urls' });
   await fastify.register(analyticsRoutes, { prefix: '/api/analytics' });
 
   // Redirect Route (at root)
   await fastify.register(redirectRoutes);
+
+  // Serve client production build when present (Unified fullstack deployment)
+  const clientDistCandidates = [
+    path.resolve(__dirname, '../../client/dist'),
+    path.resolve(__dirname, '../client/dist'),
+    path.resolve(process.cwd(), 'client/dist'),
+    path.resolve(process.cwd(), '../client/dist'),
+  ];
+  const clientDistPath = clientDistCandidates.find((p) => fs.existsSync(p));
+
+  if (clientDistPath) {
+    await fastify.register(fastifyStatic, {
+      root: clientDistPath,
+      prefix: '/',
+      wildcard: false,
+    });
+
+    fastify.setNotFoundHandler(async (req, reply) => {
+      if (req.url.startsWith('/api')) {
+        return reply.status(404).send({ error: 'API route not found' });
+      }
+      return reply.sendFile('index.html');
+    });
+  }
 
   try {
     await fastify.listen({ port: PORT, host: HOST });

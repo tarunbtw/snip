@@ -1,4 +1,4 @@
-const API_BASE = '/api';
+const API_BASE = (import.meta.env.VITE_API_URL || '/api').replace(/\/$/, '');
 
 export interface ShortenPayload {
   url: string;
@@ -37,6 +37,23 @@ export interface DashboardData {
   referrers: { name: string; value: number }[];
 }
 
+export interface UrlStatsData {
+  url: UrlItem;
+  chartData: { date: string; clicks: number }[];
+  browsers: { name: string; value: number }[];
+  devices: { name: string; value: number }[];
+  referrers: { name: string; value: number }[];
+  recentClicks: Array<{
+    id: string;
+    timestamp: string;
+    browser: string;
+    os: string;
+    device: string;
+    country: string;
+    referrer: string;
+  }>;
+}
+
 export const api = {
   async shorten(data: ShortenPayload): Promise<UrlItem> {
     const res = await fetch(`${API_BASE}/urls/shorten`, {
@@ -55,6 +72,14 @@ export const api = {
       credentials: 'include',
     });
     if (!res.ok) throw new Error('Failed to fetch URLs');
+    return res.json();
+  },
+
+  async getUrlStats(id: string): Promise<UrlStatsData> {
+    const res = await fetch(`${API_BASE}/urls/${id}/stats`, {
+      credentials: 'include',
+    });
+    if (!res.ok) throw new Error('Failed to fetch URL stats');
     return res.json();
   },
 
@@ -80,23 +105,6 @@ export const api = {
     });
     if (!res.ok) return { user: null };
     return res.json();
-  },
-
-  async devLogin(name?: string, email?: string) {
-    const res = await fetch(`${API_BASE}/auth/dev-login`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      credentials: 'include',
-      body: JSON.stringify({ name, email }),
-    });
-    return res.json();
-  },
-
-  async devLogout() {
-    await fetch(`${API_BASE}/auth/dev-logout`, {
-      method: 'POST',
-      credentials: 'include',
-    });
   },
 };
 
