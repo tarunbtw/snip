@@ -1,58 +1,93 @@
-# oxlinks. — Production URL Shortener Service
+# oxlinks
 
-A minimal, production-grade URL shortener service built with **TypeScript**, **Fastify**, **React 19**, **Tailwind CSS v4**, **shadcn Monochrome Zinc**, **Better Auth**, **Upstash Redis**, and **Neon PostgreSQL**.
+Production-ready URL shortener with sub-millisecond redirects, edge caching, and real-time click analytics.
 
----
+## Architecture
 
-## ⚡ Highlights
+- **Routing & API**: Fastify v5 (TypeScript)
+- **Data & ORM**: PostgreSQL via Neon Serverless + Drizzle ORM
+- **Cache & Edge Lookup**: Upstash Redis (REST) with in-memory fallback for local dev
+- **Auth**: Google OAuth via Better Auth (session cookies)
+- **Frontend**: React 19, Vite, Tailwind CSS v4, shadcn/ui primitives
+- **Monorepo**: npm workspaces (`client`, `server`)
 
-- **Sub-2ms Redirects**: Edge caching with Upstash Redis (`GET /:code` returns 302 directly from Redis cache).
-- **Asynchronous Click Analytics**: Non-blocking background click logging tracks IP, country, device, browser, and referrer without stalling the redirect response.
-- **Monochrome Zinc Design**: Clean, minimal black-and-white theme using shadcn/ui primitives.
-- **Google OAuth Authentication**: Powered by Better Auth with session management and development test sessions.
-- **Instant QR Code Generation**: High-contrast, scan-ready QR codes with one-click PNG downloads.
-- **Rate Limiting & Security**: Sliding window rate limiting on shortening endpoints and strict SSRF loopback protections.
-- **Zero-Config Local Run**: Automatic in-memory fallback stores for DB and Redis if cloud credentials are not supplied.
+Redirects execute via `GET /:code` directly against the Redis cache (`302 Found`). Click tracking (IP, country, user agent, referrer) runs asynchronously off the critical path so redirect latency stays minimal.
 
----
+## Getting Started
 
-## 🛠️ Tech Stack
+### Prerequisites
 
-- **Backend**: Fastify v5, TypeScript, Drizzle ORM, `@neondatabase/serverless`, `@upstash/redis`, Better Auth, `ua-parser-js`, `nanoid`.
-- **Frontend**: React 19, Vite, TypeScript, Tailwind CSS v4, Lucide React, Radix UI.
-- **Package Manager**: `npm` workspaces.
+- Node.js >= 20.x
+- npm >= 10.x
 
----
+### Local Development
 
-## 🚀 Quick Start
+Zero-config by default: running without `.env` automatically uses in-memory DB and cache fallbacks.
 
 ```bash
-# 1. Install dependencies
 npm install
-
-# 2. Copy environment file (optional for cloud connections)
-cp .env.example .env
-
-# 3. Start development servers (frontend on :5173, backend on :5000)
 npm run dev
 ```
 
----
+- Client: `http://localhost:5173`
+- Server: `http://localhost:5001`
 
-## ⚙️ Environment Variables
+### Configuration
 
-| Variable | Description |
-|---|---|
-| `DATABASE_URL` | Neon PostgreSQL pooled connection string |
-| `UPSTASH_REDIS_REST_URL` | Upstash Redis REST endpoint |
-| `UPSTASH_REDIS_REST_TOKEN` | Upstash Redis REST access token |
-| `GOOGLE_CLIENT_ID` | Google OAuth Client ID |
-| `GOOGLE_CLIENT_SECRET` | Google OAuth Client Secret |
-| `BETTER_AUTH_SECRET` | Secret key for signing session tokens |
-| `BETTER_AUTH_URL` | Application base URL (`http://localhost:5000`) |
+Copy `.env.example` to `.env` for production or cloud service connections:
 
----
+```bash
+cp .env.example .env
+```
 
-## 📜 License
+| Variable | Description | Default / Requirement |
+|---|---|---|
+| `PORT` | Server listening port | `5001` |
+| `DATABASE_URL` | Neon PostgreSQL connection string | In-memory fallback if unset |
+| `UPSTASH_REDIS_REST_URL` | Upstash Redis REST URL | In-memory fallback if unset |
+| `UPSTASH_REDIS_REST_TOKEN` | Upstash Redis REST token | In-memory fallback if unset |
+| `BETTER_AUTH_SECRET` | 32-byte session signing key (`openssl rand -base64 32`) | Required in production |
+| `BETTER_AUTH_URL` | Canonical backend URL | `http://localhost:5001` |
+| `GOOGLE_CLIENT_ID` | Google OAuth Client ID | Required for auth |
+| `GOOGLE_CLIENT_SECRET` | Google OAuth Client Secret | Required for auth |
+| `CLIENT_URL` | Allowed frontend origin for CORS | `http://localhost:5173` |
 
-MIT License. Built with care by [tarunbtw](https://github.com/tarunbtw/oxlinks).
+## Production & Deployment
+
+### Build & Run (Single Container / VPS)
+
+The Fastify server serves both API endpoints and the compiled SPA bundle (`client/dist`):
+
+```bash
+npm run build
+npm start
+```
+
+### Docker
+
+```bash
+docker compose up --build
+```
+
+Or build the standalone image:
+
+```bash
+docker build -t oxlinks .
+docker run -p 5001:5001 --env-file .env oxlinks
+```
+
+## API Reference
+
+| Method | Endpoint | Description | Auth |
+|---|---|---|---|
+| `GET` | `/:code` | 302 redirect to original URL | Public |
+| `POST` | `/api/urls/shorten` | Shorten URL (optional custom code) | Public / Rate-limited |
+| `GET` | `/api/urls` | List authenticated user links | Session |
+| `GET` | `/api/urls/:id/stats` | Per-link analytics & click stream | Session (Owner) |
+| `DELETE` | `/api/urls/:id` | Delete link & evict cache | Session (Owner) |
+| `GET` | `/api/analytics/dashboard`| Aggregate traffic & device metrics | Session |
+| `GET` | `/api/health` | Service, DB, and Redis health status | Public |
+
+## License
+
+MIT
